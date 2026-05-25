@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reflexes Trainer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        .container { 
+            background: white; 
+            border-radius: 20px; 
+            padding: 30px; 
+            max-width: 600px; 
+            width: 90%; 
+            text-align: center; 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3); 
+        }
+        canvas { border: 3px solid #00b09b; border-radius: 15px; background: #f0f8ff; cursor: pointer; }
+        .ui { margin: 20px 0; }
+        .score { font-size: 2em; color: #1a1a2e; font-weight: bold; }
+        .start-btn { background: linear-gradient(135deg, #00b09b, #96c93d); color: white; border: none; padding: 15px 40px; border-radius: 30px; font-size: 1.5em; cursor: pointer; margin: 10px; }
+        .start-btn:hover { transform: scale(1.05); }
+        .back-btn { background: #ff6b6b; color: white; border: none; padding: 10px 25px; border-radius: 25px; cursor: pointer; }
+        #gameOver { display: none; color: #ff6b6b; font-size: 1.5em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="score">
+            Score: <span id="score">0</span> | Time: <span id="time">180</span>s
+        </div>
+        <canvas id="canvas" width="500" height="400"></canvas>
+        <div class="ui">
+            <button class="start-btn" onclick="startGame()">Start Reflex Game</button>
+            <button class="start-btn" onclick="pauseGame()">Pause</button>
+            <div id="gameOver">Game Over! Final Score: <span id="finalScore">0</span> <br> <button class="start-btn" onclick="startGame()">Play Again</button></div>
+        </div>
+        <button class="back-btn" onclick="window.close()">Close</button>
+    </div>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let gameRunning = false;
+        let score = 0;
+        let lives = 0;
+        let timeLeft = 180;
+        let targets = [];
+        let spawnTimer = 0;
+        let gameTimer;
+        let animationFrame;
+        let fallSpeed = 0.1;
+        let accelLevel = 0;
+
+
+        const healthyTargets = ['🥦', '🍎', '🥕', '🍌', '🍊'];
+        const junkTargets = ['🍔', '🍟', '🍰', '🥤'];
+
+        class Target {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.radius = 30 + Math.random() * 20;
+                this.type = type;
+                this.emoji = type === 'healthy' ? healthyTargets[Math.floor(Math.random() * healthyTargets.length)] : junkTargets[Math.floor(Math.random() * junkTargets.length)];
+                this.life = 10000; // Long lifetime - don't disappear on timeout
+            }
+            update() {
+            this.y += fallSpeed; // dynamic fall speed
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.font = `${this.radius}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(this.emoji, 0, 0);
+                ctx.restore();
+            }
+            isClicked(clickX, clickY) {
+                const dx = clickX - this.x;
+                const dy = clickY - this.y;
+                return Math.sqrt(dx*dx + dy*dy) < this.radius;
+            }
+        }
+
+        function startGame() {
+            score = 0;
+            lives = 0;
+            timeLeft = 180;
+            targets = [];
+            spawnTimer = 0;
+            fallSpeed = 2;
+            accelLevel = 0;
+            gameRunning = true;
+            // Reset growth modifiers so repeated Start presses don't stack difficulty
+            spawnTimer = 0;
+
+            document.getElementById('gameOver').style.display = 'none';
+            gameTimer = setInterval(updateTime, 1000);
+            animationFrame = requestAnimationFrame(gameLoop);
+            updateUI();
+        }
+
+        function pauseGame() {
+            gameRunning = !gameRunning;
+            if (gameRunning) animationFrame = requestAnimationFrame(gameLoop);
+        }
+
+        function updateTime() {
+            if (!gameRunning) return;
+            timeLeft--;
+            if (60 - timeLeft >= accelLevel * 10) {
+                accelLevel++;
+                fallSpeed += 0.5;
+            }
+            updateUI();
+            if (timeLeft <= 0) endGame();
+        }
+
+        function endGame() {
+            gameRunning = false;
+            clearInterval(gameTimer);
+            cancelAnimationFrame(animationFrame);
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('gameOver').style.display = 'block';
+            updateUI();
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Spawn targets
+            spawnTimer++;
+                if (spawnTimer > 40) { // 2x faster spawn rate
+                const x = 50 + Math.random() * (canvas.width - 100);
+                const y = -50;
+                const type = Math.random() < 0.7 ? 'healthy' : 'junk'; // 70% healthy
+                targets.push(new Target(x, y, type));
+                spawnTimer = 0;
+            }
+            
+            // Update & draw targets
+            for (let i = targets.length - 1; i >= 0; i--) {
+                targets[i].update();
+                targets[i].draw();
+                if (targets[i].y > canvas.height + 50) {
+                    // Missed target: apply penalty instead of losing lives
+                    score -= 5;
+                    targets.splice(i, 1);
+                    updateUI();
+                } else if (targets[i].life <= 0) {
+                    // Timeout - no penalty, just remove
+                    targets.splice(i, 1);
+                }
+            }
+            
+            if (timeLeft <= 0) endGame();
+            else animationFrame = requestAnimationFrame(gameLoop);
+        }
+
+        canvas.addEventListener('click', (e) => {
+            if (!gameRunning) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            for (let i = targets.length - 1; i >= 0; i--) {
+                if (targets[i].isClicked(x, y)) {
+                    score += targets[i].type === 'healthy' ? 20 : 10;
+                    targets.splice(i, 1);
+                    updateUI();
+                    break;
+                }
+            }
+        });
+
+        function updateUI() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('time').textContent = timeLeft;
+        }
+    </script>
+</body>
+</html>
+

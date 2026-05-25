@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brawl Stars Clone - Single File</title>
+    <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #222;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+#gameCanvas {
+    border: 2px solid #fff;
+    background: #444;
+    cursor: crosshair;
+}
+
+#ui {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#healthBar, #score, #ammo {
+    background: rgba(0,0,0,0.7);
+    padding: 10px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="1024" height="1024"></canvas>
+    <div id="ui">
+        <div id="healthBar">Health: 100</div>
+        <div id="score">Score: 0</div>
+        <div id="ammo">Ammo: ∞</div>
+    </div>
+    <script>
+class Map {
+    constructor() {
+        this.walls = [
+            {x: 100, y: 100, w: 50, h: 800},
+            {x: 874, y: 100, w: 50, h: 800},
+            {x: 200, y: 100, w: 600, h: 50},
+            {x: 200, y: 874, w: 600, h: 50},
+            {x: 400, y: 400, w: 100, h: 100},
+            {x: 524, y: 400, w: 100, h: 100}
+        ];
+        this.bushes = [
+            {x: 300, y: 200, radius: 30},
+            {x: 700, y: 700, radius: 30}
+        ];
+    }
+
+    render(ctx) {
+        const gradient = ctx.createRadialGradient(512, 512, 0, 512, 512, 512);
+        gradient.addColorStop(0, '#90ee90');
+        gradient.addColorStop(1, '#228b22');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 1024, 1024);
+
+        ctx.fillStyle = '#666';
+        this.walls.forEach(wall => ctx.fillRect(wall.x, wall.y, wall.w, wall.h));
+
+        ctx.fillStyle = '#006400';
+        this.bushes.forEach(bush => {
+            ctx.beginPath();
+            ctx.arc(bush.x, bush.y, bush.radius, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    collidesWithWall(x, y, radius) {
+        for (let wall of this.walls) {
+            if (x + radius > wall.x && x - radius < wall.x + wall.w &&
+                y + radius > wall.y && y - radius < wall.y + wall.h) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+class Brawler {
+    constructor(id, x, y) {
+        this.id = id;
+        this.x = x;
+        this.y = y;
+        this.radius = 25;
+        this.health = 100;
+        this.maxHealth = 100;
+        this.speed = 200;
+        this.lastShot = 0;
+        this.shootCooldown = 0.5;
+        this.color = id === 'player' ? '#00ff00' : '#ff0000';
+        this.angle = 0;
+    }
+
+    update(keys, map) {
+        if (this.health <= 0) return;
+
+        const dt = 1/60;
+        let dx = 0, dy = 0;
+        if (keys) {
+            if (keys.w) dy -= this.speed * dt;
+            if (keys.s) dy += this.speed * dt;
+            if (keys.a) dx -= this.speed * dt;
+            if (keys.d) dx += this.speed * dt;
+
+            const len = Math.sqrt(dx*dx + dy*dy);
+            if (len > 0) {
+                dx = (dx / len) * this.speed * dt;
+                dy = (dy / len) * this.speed * dt;
+            }
+        }
+
+        const newX = this.x + dx;
+        const newY = this.y + dy;
+        if (!map.collidesWithWall(newX, newY, this.radius)) {
+            this.x = newX;
+            this.y = newY;
+        }
+        this.x = Math.max(this.radius, Math.min(1024 - this.radius, this.x));
+        this.y = Math.max(this.radius, Math.min(1024 - this.radius, this.y));
+    }
+
+    shoot(tx, ty) {
+        const now = performance.now() / 1000;
+        if (now - this.lastShot < this.shootCooldown) return;
+
+        const dx = tx - this.x;
+        const dy = ty - this.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        const vx = (dx / dist) * 400;
+        const vy = (dy / dist) * 400;
+
+        game.projectiles.push(new Projectile(this.x, this.y, vx, vy, 20, this.color, this));
+        this.lastShot = now;
+    }
+
+    takeDamage(dmg) {
+        this.health -= dmg;
+        if (this.health <= 0) {
+            game.score += 100;
+        }
+    }
+
+    render(ctx) {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        const barWidth = this.radius * 1.5;
+        const barHeight = 6;
+        ctx.fillStyle = '#ff0000';
+        ctx.fillRect(-barWidth/2, -this.radius - 15, barWidth, barHeight);
+        ctx.fillStyle = '#00ff00';
+        ctx.fillRect(-barWidth/2, -this.radius - 15, (this.health / this.maxHealth) * barWidth, barHeight);
+
+        ctx.restore();
+    }
+}
+
+Brawler.prototype.aiUpdate = function(player) {
+    if (this.health <= 0) return;
+
+    const dx = player.x - this.x;
+    const dy = player.y - this.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+
+    if (dist > 100) {
+        const speed = this.speed / 60;
+        const newX = this.x + (dx / dist) * speed;
+        const newY = this.y + (dy / dist) * speed;
+        if (!game.map.collidesWithWall(newX, newY, this.radius)) {
+            this.x = newX;
+            this.y = newY;
+        }
+    }
+
+    if (dist < 200 && Math.random() < 0.02) {
+        this.shoot(player.x, player.y);
+    }
+};
+
+class Projectile {
+    constructor(x, y, vx, vy, damage, color, owner) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.radius = 5;
+        this.damage = damage;
+        this.life = 2;
+        this.color = color;
+        this.owner = owner;
+    }
+
+    update() {
+        this.x += this.vx / 60;
+        this.y += this.vy / 60;
+        this.life -= 1/60;
+    }
+
+    render(ctx) {
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const WORLD_SIZE = 1024;
+
+const game = {
+    player: null,
+    enemies: [],
+    projectiles: [],
+    particles: [],
+    map: new Map(),
+    keys: {},
+    mouse: { x: 0, y: 0 },
+    camera: { x: 0, y: 0 },
+    score: 0,
+    gameOver: false
+};
+
+canvas.width = WORLD_SIZE;
+canvas.height = WORLD_SIZE;
+
+canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    game.mouse.x = e.clientX - rect.left;
+    game.mouse.y = e.clientY - rect.top;
+});
+
+canvas.addEventListener('click', () => {
+    if (game.player && !game.gameOver) game.player.shoot(game.mouse.x + game.camera.x, game.mouse.y + game.camera.y);
+});
+
+document.addEventListener('keydown', (e) => game.keys[e.key.toLowerCase()] = true);
+document.addEventListener('keyup', (e) => game.keys[e.key.toLowerCase()] = false);
+
+function updateCamera() {
+    if (game.player) {
+        game.camera.x = game.player.x - canvas.width / 2;
+        game.camera.y = game.player.y - canvas.height / 2;
+        game.camera.x = Math.max(0, Math.min(game.camera.x, WORLD_SIZE - canvas.width));
+        game.camera.y = Math.max(0, Math.min(game.camera.y, WORLD_SIZE - canvas.height));
+    }
+}
+
+function outOfBounds(obj) {
+    return obj.x < 0 || obj.x > WORLD_SIZE || obj.y < 0 || obj.y > WORLD_SIZE;
+}
+
+function collides(a, b) {
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    return dist < a.radius + b.radius;
+}
+
+function createExplosion(x, y) {
+    for (let i = 0; i < 10; i++) {
+        game.particles.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 200,
+            vy: (Math.random() - 0.5) * 200,
+            life: 0.5,
+            color: '#ffaa00'
+        });
+    }
+}
+
+function updateProjectiles() {
+    for (let i = game.projectiles.length - 1; i >= 0; i--) {
+        const p = game.projectiles[i];
+        p.update();
+        if (p.life <= 0 || outOfBounds(p)) {
+            game.projectiles.splice(i, 1);
+            continue;
+        }
+        game.enemies.forEach(e => {
+            if (collides(p, e)) {
+                e.takeDamage(p.damage);
+                createExplosion(p.x, p.y);
+                game.projectiles.splice(i, 1);
+            }
+        });
+        if (p.owner !== game.player && game.player && collides(p, game.player)) {
+            game.player.takeDamage(p.damage);
+            createExplosion(p.x, p.y);
+            game.projectiles.splice(i, 1);
+        }
+    }
+}
+
+function updateParticles() {
+    for (let i = game.particles.length - 1; i >= 0; i--) {
+        const p = game.particles[i];
+        p.x += p.vx / 60;
+        p.y += p.vy / 60;
+        p.life -= 1/60;
+        if (p.life <= 0) game.particles.splice(i, 1);
+    }
+}
+
+function gameLoop() {
+    updateCamera();
+    ctx.save();
+    ctx.translate(-game.camera.x, -game.camera.y);
+
+    if (!game.gameOver) {
+        game.player.update(game.keys, game.map);
+        game.enemies.forEach(e => e.aiUpdate(game.player));
+        game.enemies = game.enemies.filter(e => e.health > 0);
+        updateProjectiles();
+        updateParticles();
+
+        if (game.enemies.length === 0) {
+            game.enemies.push(createAI());
+        }
+        if (game.player.health <= 0) {
+            game.gameOver = true;
+        }
+    }
+
+    ctx.clearRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+    game.map.render(ctx);
+    game.enemies.forEach(e => e.render(ctx));
+    game.player.render(ctx);
+    game.projectiles.forEach(p => p.render(ctx));
+    updateParticles();
+    game.particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = p.life / 0.5;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    });
+
+    ctx.restore();
+    updateUI();
+    requestAnimationFrame(gameLoop);
+}
+
+function createAI() {
+    const side = Math.random() < 0.5 ? 100 : 924;
+    return new Brawler('ai', side, Math.random() * 400 + 200);
+}
+
+function updateUI() {
+    document.getElementById('healthBar').textContent = `Health: ${game.player ? game.player.health : 0}`;
+    document.getElementById('score').textContent = `Score: ${game.score}`;
+    document.getElementById('ammo').textContent = 'Ammo: ∞';
+}
+
+game.player = new Brawler('player', 512, 512);
+gameLoop();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy Journey - Obesity Awareness Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #1a1a2e;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #1a1a2e;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .health-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ffa502);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .game-area {
+            text-align: center;
+            min-height: 300px;
+        }
+        
+        .character {
+            font-size: 100px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .question {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .option {
+            padding: 20px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .option:hover {
+            transform: scale(1.05);
+        }
+        
+        .option-healthy {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+        }
+        
+        .option-unhealthy {
+            background: linear-gradient(135deg, #ff7675, #d63031);
+        }
+        
+        .message {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            display: none;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        
+        .message.warning {
+            background: #fff3cd;
+            color: #856404;
+            display: block;
+        }
+        
+        .message.game-over {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        
+        .message.win {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        
+        .btn-restart {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .btn-restart:hover {
+            transform: scale(1.05);
+        }
+        
+        .education-tip {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+            display: none;
+        }
+        
+        .education-tip h3 {
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+        
+        .education-tip p {
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .start-screen, .end-screen {
+            text-align: center;
+        }
+        
+        .start-btn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .instructions h3 {
+            color: #1a1a2e;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ul {
+            color: #555;
+            line-height: 2;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🏃 Healthy Journey</h1>
+            <p class="subtitle">An Educational Game About Obesity & Healthy Living</p>
+        </div>
+        
+        <!-- Start Screen -->
+        <div id="startScreen" class="start-screen">
+            <div class="instructions">
+                <h3>How to Play:</h3>
+                <ul>
+                    <li>Make healthy choices to keep your health bar high!</li>
+                    <li>Avoid unhealthy food and sedentary activities</li>
+                    <li>Learn about obesity and how to prevent it</li>
+                    <li>Win by maintaining good health through all questions</li>
+                </ul>
+            </div>
+            <button class="start-btn" onclick="startGame()">Start Game</button>
+        </div>
+        
+        <!-- Game Screen -->
+        <div id="gameScreen" class="hidden">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="score">0</div>
+                    <div class="stat-label">Score</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="day">1</div>
+                    <div class="stat-label">Day</div>
+                </div>
+            </div>
+            
+            <div class="health-bar">
+                <div class="health-fill" id="healthFill" style="width: 100%">Health: 100%</div>
+            </div>
+            
+            <div class="game-area">
+                <div class="character" id="character">🏃</div>
+                <div class="message" id="message"></div>
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+                <div class="education-tip" id="educationTip">
+                    <h3>💡 Did You Know?</h3>
+                    <p id="tipText"></p>
+                </div>
+            </div>
+            
+            <button class="btn-restart" id="btnRestart" onclick="restartGame()">Play Again</button>
+        </div>
+        
+        <!-- End Screen -->
+        <div id="endScreen" class="end-screen hidden">
+            <div class="character" id="endCharacter"></div>
+            <h2 id="endTitle"></h2>
+            <p id="endMessage" class="subtitle"></p>
+            <p id="finalScore" style="font-size: 2em; margin: 20px 0;"></p>
+            <button class="start-btn" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        let health = 100;
+        let score = 0;
+        let day = 1;
+        
+        const questions = [
+            {
+                question: "It's breakfast time! What would you like to eat?",
+                options: [
+                    { text: "🥗 Fresh fruits and oatmeal", healthy: true, points: 20 },
+                    { text: "🍩 Donuts and soda", healthy: false, points: -15 }
+                ],
+                tips: {
+                    healthy: "Starting your day with fiber-rich foods like fruits and oats helps maintain steady energy levels and prevents overeating later in the day!",
+                    unhealthy: "Sugary breakfasts cause a quick energy spike followed by a crash, leading to overeating throughout the day."
+                }
+            },
+            {
+                question: "You have some free time after lunch. What would you do?",
+                options: [
+                    { text: "🏃 Go for a walk or exercise", healthy: true, points: 25 },
+                    { text: "📺 Watch TV for hours", healthy: false, points: -20 }
+                ],
+                tips: {
+                    healthy: "Regular physical activity helps burn calories, improves metabolism, and reduces the risk of obesity-related diseases!",
+                    unhealthy: "Sedentary behavior like prolonged TV watching is linked to weight gain and obesity."
+                }
+            },
+            {
+                question: "It's snack time! Choose a healthy snack:",
+                options: [
+                    { text: "🥕 Carrots and hummus", healthy: true, points: 15 },
+                    { text: "🍟 French fries", healthy: false, points: -15 }
+                ],
+                tips: {
+                    healthy: "Vegetables are low in calories but high in nutrients, helping you feel full without excess calories!",
+                    unhealthy: "French fries are high in unhealthy fats and calories, contributing to weight gain when eaten frequently."
+                }
+            },
+            {
+                question: "Your friends are going for fast food. What do you do?",
+                options: [
+                    { text: "🥗 Suggest a healthy restaurant", healthy: true, points: 20 },
+                    { text: "🍔 Join them for fast food", healthy: false, points: -15 }
+                ],
+                tips: {
+                    healthy: "Eating out at places with healthier options helps maintain a balanced diet while still socializing!",
+                    unhealthy: "Regular fast food consumption is linked to higher calorie intake and increased obesity risk."
+                }
+            },
+            {
+                question: "It's dinner time! What's your choice?",
+                options: [
+                    { text: "🍗 Grilled chicken with vegetables", healthy: true, points: 20 },
+                    { text: "🍕 Large pepperoni pizza", healthy: false, points: -20 }
+                ],
+                tips: {
+                    healthy: "Lean protein with vegetables provides essential nutrients without excess calories!",
+                    unhealthy: "Large, calorie-dense dinners can lead to weight gain, especially if eaten late at night."
+                }
+            },
+            {
+                question: "How do you usually get to school/work?",
+                options: [
+                    { text: "🚶 Walk or bike", healthy: true, points: 25 },
+                    { text: "🚗 Drive every time", healthy: false, points: -10 }
+                ],
+                tips: {
+                    healthy: "Active transportation like walking or cycling burns calories and is great for cardiovascular health!",
+                    unhealthy: "Car dependency reduces physical activity and contributes to weight gain over time."
+                }
+            },
+            {
+                question: "You're feeling stressed. How do you cope?",
+                options: [
+                    { text: "🧘 Exercise or talk to someone", healthy: true, points: 20 },
+                    { text: "🍕 Eat comfort food", healthy: false, points: -15 }
+                ],
+                tips: {
+                    healthy: "Healthy stress management techniques prevent emotional eating and maintain mental well-being!",
+                    unhealthy: "Stress eating often leads to consuming unhealthy, calorie-dense foods as a coping mechanism."
+                }
+            },
+            {
+                question: "What drink do you prefer?",
+                options: [
+                    { text: "💧 Water or fresh juice", healthy: true, points: 15 },
+                    { text: "🥤 Sugary soda", healthy: false, points: -15 }
+                ],
+                tips: {
+                    healthy: "Water helps maintain metabolism and flushes out toxins. sugary drinks add empty calories!",
+                    unhealthy: "Sugary drinks are a major contributor to obesity as they provide excessive calories without feeling filling."
+                }
+            },
+            {
+                question: "It's the weekend! What's your plan?",
+                options: [
+                    { text: "⚽ Play sports or go hiking", healthy: true, points: 25 },
+                    { text: "🎮 Play video games all day", healthy: false, points: -20 }
+                ],
+                tips: {
+                    healthy: "Weekend physical activities help burn extra calories from the week and keep metabolism active!",
+                    unhealthy: "Long periods of sedentary gaming lead to weight gain and reduced physical fitness."
+                }
+            },
+            {
+                question: "Last question! What's your goal?",
+                options: [
+                    { text: "💪 Maintain a healthy lifestyle", healthy: true, points: 20 },
+                    { text: "🍕 Eat whatever I want", healthy: false, points: -10 }
+                ],
+                tips: {
+                    healthy: "A balanced approach to eating and regular exercise is the key to preventing obesity!",
+                    unhealthy: "Uncontrolled eating without physical activity leads to calorie surplus and weight gain."
+                }
+            }
+        ];
+        
+        let currentQuestion = 0;
+        
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            health = 100;
+            score = 0;
+            day = 1;
+            currentQuestion = 0;
+            updateStats();
+            showQuestion();
+        }
+        
+        function showQuestion() {
+            if (currentQuestion >= questions.length) {
+                endGame();
+                return;
+            }
+            
+            const q = questions[currentQuestion];
+            document.getElementById('question').textContent = q.question;
+            document.getElementById('message').className = 'message';
+            document.getElementById('educationTip').style.display = 'none';
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = `option ${option.healthy ? 'option-healthy' : 'option-unhealthy'}`;
+                btn.textContent = option.text;
+                btn.onclick = () => selectOption(option);
+                optionsDiv.appendChild(btn);
+            });
+        }
+        
+        function selectOption(option) {
+            const q = questions[currentQuestion];
+            
+            if (option.healthy) {
+                score += option.points;
+                health = Math.min(100, health + 10);
+                showMessage("Great choice! Keep it up!", "success");
+                document.getElementById('character').textContent = "🏃";
+            } else {
+                health = Math.max(0, health + option.points);
+                showMessage("Be careful! That choice isn't great for your health.", "warning");
+                document.getElementById('character').textContent = "😓";
+            }
+            
+            // Show educational tip
+            const tipText = q.tips[option.healthy ? 'healthy' : 'unhealthy'];
+            document.getElementById('tipText').textContent = tipText;
+            document.getElementById('educationTip').style.display = 'block';
+            
+            updateStats();
+            
+            if (health <= 0) {
+                setTimeout(() => endGame(), 1500);
+            } else {
+                currentQuestion++;
+                day++;
+                setTimeout(showQuestion, 2000);
+            }
+        }
+        
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type}`;
+        }
+        
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('day').textContent = day;
+            document.getElementById('healthFill').style.width = health + '%';
+            document.getElementById('healthFill').textContent = 'Health: ' + health + '%';
+        }
+        
+        function endGame() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.remove('hidden');
+            
+            const endCharacter = document.getElementById('endCharacter');
+            const endTitle = document.getElementById('endTitle');
+            const endMessage = document.getElementById('endMessage');
+            
+            if (health > 0 && score >= 100) {
+                endCharacter.textContent = "🏆";
+                endTitle.textContent = "Congratulations!";
+                endMessage.textContent = "You've made excellent healthy choices! You're on your way to a healthier life!";
+            } else if (health > 0) {
+                endCharacter.textContent = "💪";
+                endTitle.textContent = "Good Effort!";
+                endMessage.textContent = "You've learned about making healthier choices. Keep practicing!";
+            } else {
+                endCharacter.textContent = "🏥";
+                endTitle.textContent = "Game Over";
+                endMessage.textContent = "Your health declined. Remember, making healthy choices every day is important!";
+            }
+            
+            document.getElementById('finalScore').textContent = "Final Score: " + score;
+        }
+        
+        function restartGame() {
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            health = 100;
+            score = 0;
+            day = 1;
+            currentQuestion = 0;
+            updateStats();
+        }
+    </script>
+</body>
+</html>

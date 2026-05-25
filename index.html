@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obesity Game - Start</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(153deg, #1b1021 0%, #15014a 50%, #050568 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            min-height: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .mail-btn {
+
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            z-index: 10;
+        }
+
+        .mail-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .weight-btn {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #ff6b6b, #ffa502);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 165, 2, 0.4);
+            z-index: 10;
+        }
+
+        .weight-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .weight-btn .icon {
+            font-size: 45px;
+        }
+
+        .settings-btn {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+            z-index: 10;
+        }
+
+        .settings-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .character-icon {
+            text-align: center;
+            margin-top: 150px;
+            margin-bottom: 20px;
+        }
+
+        /* Home runner emoji should match the in-game runner theme */
+        .character-icon .icon {
+            font-size: 120px;
+            animation: bounce 2s infinite;
+            display: inline-block;
+            filter: drop-shadow(0 10px 25px rgba(0, 176, 155, 0.25));
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .character-icon .label {
+            font-size: 1.2em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .start-btn {
+            display: block;
+            margin: 0 auto;
+            width: 180px;
+            height: 60px;
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 176, 155, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .game-title {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .game-title h1 {
+            color: #1a1a2e;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .game-title p {
+            color: #666;
+            font-size: 1em;
+        }
+
+        .bottom-right-image {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 200px;
+            height: auto;
+            border-radius: 10px;
+            object-fit: contain;
+        }
+
+        .lightning-bg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 220px;
+            height: auto;
+            opacity: 0.7;
+            z-index: 0;
+            pointer-events: none;
+            animation: lightning-pulse 2s infinite;
+        }
+
+        @keyframes lightning-pulse {
+
+            0%,
+            100% {
+                opacity: 0.6;
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            50% {
+                opacity: 0.8;
+                transform: translate(-50%, -50%) scale(1.05);
+            }
+        }
+
+        .top-bar,
+        .character-icon,
+        .start-btn,
+        .game-title,
+        .bottom-right-image {
+            position: relative;
+            z-index: 5;
+        }
+
+        .blanket-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 100;
+            display: none;
+            overflow-y: auto;
+        }
+
+        .blanket-overlay.active {
+            display: block;
+        }
+
+        .close-blanket-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: #ff6b6b;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 101;
+        }
+
+        .settings-content {
+            text-align: center;
+            padding: 60px 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .settings-content h2 {
+            color: #1a1a2e;
+            font-size: 2em;
+            margin-bottom: 30px;
+        }
+
+        .settings-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .settings-section label {
+            display: block;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+
+        .settings-section select {
+            width: 100%;
+            padding: 12px;
+            font-size: 1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .settings-section input[type="range"] {
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: linear-gradient(to right, #333, #fff);
+        }
+
+        .brightness-value {
+            text-align: center;
+            font-size: 1.2em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .about-section {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 15px;
+            padding: 25px;
+            color: white;
+            text-align: center;
+        }
+
+        .about-section h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .about-section p {
+            font-size: 1em;
+            margin: 5px 0;
+            opacity: 0.9;
+        }
+
+        .about-section .version {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 0.9em;
+        }
+
+        .start-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            background: linear-gradient(50deg,#f690eb,#ff854d,#fff41f)
+        }
+
+        .start-popup.active {
+            display: flex;
+            
+        }
+
+        .start-popup img {
+            max-width: 80%;
+            max-height: 70%;
+            border-radius: 20px;
+            /* keep original colors for the starter image */
+            filter: none;
+            
+        }
+
+
+        .start-popup p {
+            color: white;
+            font-size: 1.5em;
+            margin-top: 20px;
+            
+        }
+
+        .start-popup .start-game-btn {
+            margin-top: 20px;
+            width: 180px;
+            height: 60px;
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .exercise-content {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .exercise-content h2 {
+            color: #1a1a2e;
+            font-size: 2em;
+            margin-bottom: 30px;
+        }
+
+        .exercise-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .exercise-list li {
+            background: linear-gradient(135deg, #ff6b6b, #ffa502);
+            color: white;
+            font-size: 1.5em;
+            padding: 15px 30px;
+            margin: 10px auto;
+            border-radius: 30px;
+            max-width: 300px;
+            box-shadow: 0 4px 15px rgba(255, 165, 2, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .exercise-list li:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 165, 2, 0.6);
+        }
+
+        .exercise-instruction {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+            padding: 40px 20px;
+        }
+
+        .exercise-instruction h2 {
+            color: #1a1a2e;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .exercise-instruction .do-text {
+            color: #ff6b6b;
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .exercise-instruction .exercise-name {
+            color: #1a1a2e;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .exercise-instruction .reps-count {
+            color: #ffa502;
+            font-size: 4em;
+            font-weight: bold;
+        }
+
+        .exercise-instruction .reps-label {
+            color: #666;
+            font-size: 1.5em;
+        }
+
+        .back-exercise-btn {
+            margin-top: 40px;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-exercise-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .exercise-list li .reps {
+            display: block;
+            font-size: 0.7em;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        .game-level {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 150;
+            background: #333;
+        }
+
+        .game-level.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .road-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .level-image {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            position: relative;
+        }
+
+.level-image {
+            width: 100vw;
+            height:100vh;
+            object-fit: cover;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            /* request crisp rendering when scaling */
+            image-rendering: auto;
+        }
+
+
+
+
+
+        .checkpoint {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #00b894;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 10;
+            user-select: none;
+        }
+
+        .checkpoint:hover {
+            transform: scale(1.2);
+            background: #00a085;
+        }
+
+        /* checkpoints are shown as markers only (non-interactive) */
+        #checkpointLayer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        #checkpointLayer .checkpoint {
+            pointer-events: none;
+            cursor: default;
+        }
+
+        .runner {
+            position: fixed;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            border: 3px solid #fff;
+            box-shadow: none !important;
+            filter: none !important;
+            z-index: 20;
+            left: 0;
+            top: 0;
+            transform: translate(-50%, -50%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .runner-start-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            width: 220px;
+            height: 56px;
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            font-size: 1.4em;
+            font-weight: bold;
+            box-shadow: 0 12px 40px rgba(0, 176, 155, 0.35);
+            display: none;
+        }
+
+        .runner-start-btn.active {
+            display: block;
+        }
+
+        /* Pro-pass offer popup (shown from mail button) */
+        .pro-pass-popup {
+            background: white;
+            border-radius: 18px;
+            padding: 22px 18px;
+            max-width: 420px;
+            margin: 40px auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            position: relative;
+        }
+
+        .pro-pass-title {
+            font-size: 1.8em;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+
+        .pro-pass-message {
+            color: #666;
+            font-size: 1.05em;
+            line-height: 1.35;
+            margin-bottom: 18px;
+        }
+
+        .pro-pass-buy-btn {
+            width: 220px;
+            height: 56px;
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            font-size: 1.2em;
+            font-weight: 800;
+            box-shadow: 0 12px 40px rgba(0, 176, 155, 0.35);
+            margin: 0 auto;
+            display: inline-block;
+        }
+
+        .pro-pass-buy-btn:hover {
+            transform: scale(1.03);
+        }
+
+        .pro-pass-close-btn {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 700;
+        }
+
+        .pro-pass-close-btn:hover {
+            transform: scale(1.03);
+        }
+
+        .runner-progress-label {
+            position: fixed;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            color: white;
+            font-size: 1.15em;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+            display: none;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        /* Next Level modal in/out animations */
+        .next-level-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 300;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .next-level-modal.active {
+            display: flex;
+        }
+
+        /* Congrats modal should fade the same way as the next level modal */
+        #congratsModal.active {
+            display: flex;
+        }
+
+        /* use opacity transitions via keyframes (card animates) */
+        .next-level-modal .modal-card {
+            width: 100%;
+            max-width: 520px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            padding: 26px 22px;
+            transform-origin: center;
+            animation: modalFadeIn 320ms ease forwards;
+        }
+
+        .next-level-modal.closing .modal-card {
+            animation: modalFadeOut 240ms ease forwards;
+        }
+
+        @keyframes modalFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.98);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes modalFadeOut {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.98);
+            }
+        }
+
+
+        .checkpoint-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            color: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            font-size: 2.5em;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+            z-index: 15;
+            animation: bounceIn 0.5s ease;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .checkpoint-message .checkpoint-label {
+            font-size: 0.6em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .checkpoint-message .checkpoint-distance {
+            font-size: 1.2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: translate(-50%, -50%) scale(0.3);
+                opacity: 0;
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.05);
+            }
+
+            70% {
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            z-index: 20;
+        }
+
+        .runner {
+            position: fixed;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: transparent;
+            border: transparent 0px;
+
+            /* Remove any shadow behind the runner */
+            box-shadow: none !important;
+            filter: none !important;
+
+            z-index: 2;
+            left: 0;
+            top: 0;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .runner-ready-label {
+            position: fixed;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 1.2em;
+            opacity: 0.95;
+            z-index: 25;
+            text-align: center;
+            pointer-events: none;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+            display: none;
+        }
+
+        .runner-start-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            width: 220px;
+            height: 56px;
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            font-size: 1.4em;
+            font-weight: bold;
+            box-shadow: 0 12px 40px rgba(0, 176, 155, 0.35);
+            display: none;
+        }
+
+        .runner-start-btn:hover {
+            transform: translateX(-50%) scale(1.03);
+        }
+
+        .runner-start-btn.active {
+            display: block;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="game-container" id="gameContainer">
+        <img class="lightning-bg" src="Logo Fiddle keravnos.png" alt="Background Icon">
+
+        <div class="top-bar">
+            <button class="settings-btn" onclick="showSettings()">⚙️</button>
+            <button class="weight-btn" onclick="showGymExercises()"><span class="icon">🏋️</span></button>
+            <button class="mail-btn" onclick="showBlanket()">
+                ✉️
+                <span class="mail-badge" id="mailBadge" style="display:none;">1</span>
+            </button>
+
+        </div>
+
+        <div class="character-icon">
+            <!-- Runner emoji (home) -->
+            <div class="icon" id="characterIcon">🏃‍♂️</div>
+            <div class="label" data-i18n="yourCharacter">Your Character</div>
+        </div>
+
+
+
+        <button class="start-btn" onclick="startGameLevel()" data-i18n="start">START</button>
+
+
+        <div class="game-title">
+
+            <h1 data-i18n="healthyJourney">Healthy Journey</h1>
+            <p data-i18n="gameDescription">An Educational Game About Obesity & Healthy Living</p>
+        </div>
+
+        <img class="bottom-right-image" src="Logo Fiddle.png" alt="Placeholder">
+    </div>
+
+    <div class="blanket-overlay" id="blanket">
+        <button class="close-blanket-btn" onclick="hideBlanket()">✕</button>
+        <div class="exercise-content" id="exerciseContent"></div>
+    </div>
+
+    <div class="start-popup active" id="startPopup">
+        <img src="Logo Fiddle.png" alt="Logo Fiddle">
+        <p data-i18n="welcome">Welcome to Healthy Journey!</p>
+        <button class="start-game-btn" onclick="hideStartPopup()" data-i18n="play">PLAY</button>
+    </div>
+
+    <div class="game-level" id="gameLevel">
+        <button class="back-btn" onclick="exitGameLevel()">⬅️ Back</button>
+
+        <img class="level-image" id="levelBackground" src="" alt="Game Level">
+
+        <div class="score-display" id="scoreDisplay">Score: 0</div>
+
+        <div class="checkpoint-message" id="checkpointMessage">
+            <div class="checkpoint-label">Checkpoint</div>
+            <div class="checkpoint-distance" id="checkpointDistance"></div>
+        </div>
+
+        <div class="runner-progress-label" id="runnerProgressLabel"></div>
+        <div class="runner" id="runner"></div>
+
+        <button class="runner-start-btn" id="runnerStartBtn" onclick="startRunner()">Start</button>
+
+        <div id="checkpointLayer"></div>
+    </div>
+
+    <div class="next-level-modal" id="nextLevelModal">
+        <div class="modal-card" style="position: relative;">
+            <div style="text-align:center; font-size: 2em; font-weight: bold; margin-bottom: 10px; color:#1a1a2e;">Next Level</div>
+            <div id="nextLevelLabel" style="text-align:center; color:#666; font-size:1.1em; margin-bottom: 20px;"></div>
+            <div style="display:flex; gap:12px; justify-content:center;" id="nextLevelButtons">
+                <button class="back-exercise-btn" style="margin-top:0; background: linear-gradient(135deg, #667eea, #764ba2);" onclick="closeNextLevelModal()">Close</button>
+                <button class="back-exercise-btn" style="margin-top:0; background: linear-gradient(135deg, #00b09b, #96c93d);" onclick="goToNextLevel()" id="nextLevelGoBtn">Next Level</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="next-level-modal" id="congratsModal" style="display:none;">
+        <div class="modal-card" style="position: relative;">
+            <div style="text-align:center; font-size: 2em; font-weight: bold; margin-bottom: 10px; color:#1a1a2e;">Congratulations!</div>
+            <div style="text-align:center; font-size: 4em; margin: 10px 0 10px;">🏆</div>
+            <div id="congratsLabel" style="text-align:center; color:#666; font-size:1.1em; margin-bottom: 20px;">You finished the last level!</div>
+            <div style="display:flex; gap:12px; justify-content:center;">
+                <button class="back-exercise-btn" style="margin-top:0; background: linear-gradient(135deg, #667eea, #764ba2);" onclick="closeCongratsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <audio id="backgroundMusic" src="image/nathaniel17-numbers-263390.mp3" preload="auto" loop></audio>
+
+    <script>
+
+        // Background music (autoplay may require a user click depending on browser settings)
+        (function initBackgroundMusic() {
+            const audio = document.getElementById('backgroundMusic');
+            if (!audio) return;
+
+            audio.volume = 0.2;
+
+            const tryPlay = async () => {
+                try {
+                    await audio.play();
+                } catch (e) {
+                    // Autoplay blocked; wait for first user gesture.
+                }
+            };
+
+            // Try immediately
+            tryPlay();
+
+            // Fallback: start after user clicks anywhere (once)
+            const onFirstGesture = async () => {
+                window.removeEventListener('click', onFirstGesture);
+                window.removeEventListener('touchstart', onFirstGesture);
+                window.removeEventListener('keydown', onFirstGesture);
+                await tryPlay();
+            };
+
+            window.addEventListener('click', onFirstGesture, { once: true });
+            window.addEventListener('touchstart', onFirstGesture, { once: true });
+            window.addEventListener('keydown', onFirstGesture, { once: true });
+        })();
+
+        const translations = {
+            en: { yourCharacter: "Your Character", start: "START", healthyJourney: "Healthy Journey", gameDescription: "An Educational Game About Obesity & Healthy Living", welcome: "Welcome to Healthy Journey!", play: "PLAY", settings: "Settings", language: "Language", brightness: "Brightness", aboutApp: "About App", constructor: "Constructor", productionDate: "Production Date", todaysExercises: "Today's Exercises", close: "Close", back: "Back" },
+            es: { yourCharacter: "Tu Personaje", start: "COMENZAR", healthyJourney: "Viaje Saludable", gameDescription: "Un Juego Educativo Sobre Obesidad y Vida Saludable", welcome: "¡Bienvenido a Healthy Journey!", play: "JUGAR", settings: "Configuración", language: "Idioma", brightness: "Brillo", aboutApp: "Acerca de la App", constructor: "Constructor", productionDate: "Fecha de Producción", todaysExercises: "Ejercicios de Hoy", close: "Cerrar", back: "Volver" },
+            fr: { yourCharacter: "Votre Personnage", start: "COMMENCER", healthyJourney: "Voyage Santé", gameDescription: "Un Jeu Éducatif Sur l'Obésité et la Vie Saine", welcome: "Bienvenue dans Healthy Journey!", play: "JOUER", settings: "Paramètres", language: "Langue", brightness: "Luminosité", aboutApp: "À propos de l'App", constructor: "Constructeur", productionDate: "Date de Production", todaysExercises: "Exercices d'Aujourd'hui", close: "Fermer", back: "Retour" },
+            de: { yourCharacter: "Dein Charakter", start: "STARTEN", healthyJourney: "Gesunde Reise", gameDescription: "Ein Lernspiel Über Fettleibigkeit und Gesundes Leben", welcome: "Willkommen bei Healthy Journey!", play: "SPIELEN", settings: "Einstellungen", language: "Sprache", brightness: "Helligkeit", aboutApp: "Über die App", constructor: "Hersteller", productionDate: "Produktionsdatum", todaysExercises: "Heutige Übungen", close: "Schließen", back: "Zurück" },
+            it: { yourCharacter: "Il Tuo Personaggio", start: "INIZIA", healthyJourney: "Viaggio Salutare", gameDescription: "Un Gioco Educativo Su Obesità e Vita Sana", welcome: "Benvenuto in Healthy Journey!", play: "GIOCA", settings: "Impostazioni", language: "Lingua", brightness: "Luminosità", aboutApp: "Info App", constructor: "Costruttore", productionDate: "Data di Produzione", todaysExercises: "Esercizi di Oggi", close: "Chiudi", back: "Indietro" },
+            pt: { yourCharacter: "Seu Personagem", start: "COMEÇAR", healthyJourney: "Jornada Saudável", gameDescription: "Um Jogo Educacional Sobre Obesidade e Vida Saudável", welcome: "Bem-vindo ao Healthy Journey!", play: "JOGAR", settings: "Configurações", language: "Idioma", brightness: "Brilho", aboutApp: "Sobre o App", constructor: "Construtor", productionDate: "Data de Produção", todaysExercises: "Exercícios de Hoje", close: "Fechar", back: "Voltar" },
+            ru: { yourCharacter: "Ваш Персонаж", start: "НАЧАТЬ", healthyJourney: "Здоровое Путешествие", gameDescription: "Образовательная Игра Об Ожирении и Здоровом Образе Жизни", welcome: "Добро пожаловать в Healthy Journey!", play: "ИГРАТЬ", settings: "Настройки", language: "Язык", brightness: "Яркость", aboutApp: "О Приложении", constructor: "Конструктор", productionDate: "Дата Производства", todaysExercises: "Упражнения на Сегодня", close: "Закрыть", back: "Назад" },
+            zh: { yourCharacter: "你的角色", start: "开始", healthyJourney: "健康之旅", gameDescription: "关于肥胖与健康生活的教育游戏", welcome: "欢迎来到健康之旅！", play: "开始游戏", settings: "设置", language: "语言", brightness: "亮度", aboutApp: "关于应用", constructor: "开发者", productionDate: "生产日期", todaysExercises: "今日练习", close: "关闭", back: "返回" },
+            ja: { yourCharacter: "あなたのキャラクター", start: "スタート", healthyJourney: "ヘルシージャーニー", gameDescription: "肥満と健康的な生活について学ぶゲーム", welcome: "ヘルシージャーニーへようこそ！", play: "プレイ", settings: "設定", language: "言語", brightness: "明るさ", aboutApp: "アプリについて", constructor: "開発者", productionDate: "制作日", todaysExercises: "今日の運動", close: "閉じる", back: "戻る" },
+            ko: { yourCharacter: "당신의 캐릭터", start: "시작", healthyJourney: "건강한 여정", gameDescription: "비만과 건강한 삶에 대한 교육 게임", welcome: "건강한 여정에 오신 것을 환영합니다!", play: "플레이", settings: "설정", language: "언어", brightness: "밝기", aboutApp: "앱 정보", constructor: "개발자", productionDate: "제작 날짜", todaysExercises: "오늘의 운동", close: "닫기", back: "뒤로" },
+            ar: { yourCharacter: "شخصيتك", start: "ابدأ", healthyJourney: "الرحلة الصحية", gameDescription: "لعبة تعليمية حول السمنة والحياة الصحية", welcome: "مرحباً بك في الرحلة الصحية!", play: "لعب", settings: "الإعدادات", language: "اللغة", brightness: "السطوع", aboutApp: "حول التطبيق", constructor: "المطور", productionDate: "تاريخ الإنتاج", todaysExercises: "تمارين اليوم", close: "إغلاق", back: "رجوع" },
+            hi: { yourCharacter: "आपका पात्र", start: "शुरू करें", healthyJourney: "स्वस्थ यात्रा", gameDescription: "मोटापे और स्वस्थ जीवन के बारे में शैक्षिक खेल", welcome: "स्वस्थ यात्रा में आपका स्वागत है!", play: "खेलें", settings: "सेटिंग्स", language: "भाषा", brightness: "चमक", aboutApp: "ऐप के बारे में", constructor: "निर्माता", productionDate: "उत्पादन तिथि", todaysExercises: "आज की व्यायाम", close: "बंद करें", back: "वापस" },
+            tr: { yourCharacter: "Karakterin", start: "BAŞLA", healthyJourney: "Sağlıklı Yolculuk", gameDescription: "Obezite ve Sağlıklı Yaşam Hakkında Eğitici Oyun", welcome: "Sağlıklı Yolculuk'a hoş geldiniz!", play: "OYNA", settings: "Ayarlar", language: "Dil", brightness: "Parlaklık", aboutApp: "Uygulama Hakkında", constructor: "Geliştirici", productionDate: "Üretim Tarihi", todaysExercises: "Bugünkü Egzersizler", close: "Kapat", back: "Geri" },
+            pl: { yourCharacter: "Twoja Postać", start: "START", healthyJourney: "Zdrowa Podróż", gameDescription: "Gra Edukacyjna O Otyłości i Zdrowym Stylu Życia", welcome: "Witaj w Zdrowej Podróży!", play: "GRAJ", settings: "Ustawienia", language: "Język", brightness: "Jasność", aboutApp: "O Aplikacji", constructor: "Twórca", productionDate: "Data Produkcji", todaysExercises: "Dzisiejsze Ćwiczenia", close: "Zamknij", back: "Wstecz" },
+            nl: { yourCharacter: "Jouw Personage", start: "START", healthyJourney: "Gezonde Reis", gameDescription: "Educatief Spel Over Obesitas en Gezond Leven", welcome: "Welkom bij Gezonde Reis!", play: "SPELEN", settings: "Instellingen", language: "Taal", brightness: "Helderheid", aboutApp: "Over de App", constructor: "Ontwikkelaar", productionDate: "Productiedatum", todaysExercises: "Oefeningen van Vandaag", close: "Sluiten", back: "Terug" },
+            sv: { yourCharacter: "Din Karaktär", start: "STARTA", healthyJourney: "Hälsoresa", gameDescription: "Utbildningsspel om Fetma och Hälsosam Livsstil", welcome: "Välkommen till Hälsoresa!", play: "SPELA", settings: "Inställningar", language: "Språk", brightness: "Ljusstyrka", aboutApp: "Om App", constructor: "Utvecklare", productionDate: "Produktionsdatum", todaysExercises: "Dagens Övningar", close: "Stäng", back: "Tillbaka" },
+            da: { yourCharacter: "Din Karakter", start: "START", healthyJourney: "Sund Rejse", gameDescription: "Uddannelsesspil om Fedme og Sund Livsstil", welcome: "Velkommen til Sund Rejse!", play: "SPIL", settings: "Indstillinger", language: "Sprog", brightness: "Lysstyrke", aboutApp: "Om App", constructor: "Udvikler", productionDate: "Produktionsdato", todaysExercises: "Dagens Øvelser", close: "Luk", back: "Tilbage" },
+            fi: { yourCharacter: "Hahmosi", start: "ALOITA", healthyJourney: "Terveellinen Matka", gameDescription: "Koulutuspeli Lihavuudesta ja Terveellisestä Elämäntavasta", welcome: "Tervetuloa Terveellinen Matka!", play: "PELAA", settings: "Asetukset", language: "Kieli", brightness: "Kirkkaus", aboutApp: "Sovelluksesta", constructor: "Kehittäjä", productionDate: "Tuotantopäivä", todaysExercises: "Päivän Harjoitukset", close: "Sulje", back: "Takaisin" },
+            no: { yourCharacter: "Din Karakter", start: "START", healthyJourney: "Sunn Reise", gameDescription: "Læringsspill om Fedme og Sunn Livsstil", welcome: "Velkommen til Sunn Reise!", play: "SPILL", settings: "Innstillinger", language: "Språk", brightness: "Lysstyrke", aboutApp: "Om App", constructor: "Utvikler", productionDate: "Produksjonsdato", todaysExercises: "Dagens Øvelser", close: "Lukk", back: "Tilbake" },
+            el: { yourCharacter: "Ο Χαρακτήρας σου", start: "ΕΝΑΡΞΗ", healthyJourney: "Υγιεινό Ταξίδι", gameDescription: "Εκπαιδευτικό Παιχνίδι για την Παχυσαρκία και την Υγιεινή Ζωή", welcome: "Καλωσήρθες στο Healthy Journey!", play: "ΠΑΙΞΕ", settings: "Ρυθμίσεις", language: "Γλώσσα", brightness: "Φωτεινότητα", aboutApp: "Σχετικά με την Εφαρμογή", constructor: "Κατασκευαστής", productionDate: "Ημερομηνία Παραγωγής", todaysExercises: "Σημερινές Ασκήσεις", close: "Κλείσιμο", back: "Πίσω" },
+            he: { yourCharacter: "הדמות שלך", start: "התחל", healthyJourney: "מסע בריא", gameDescription: "משחק חינוכי על השמנה וחיים בריאים", welcome: "ברוך הבא למסע הבריא!", play: "שחק", settings: "הגדרות", language: "שפה", brightness: "בהירות", aboutApp: "אודות האפליקציה", constructor: "בונה", productionDate: "תאריך ייצור", todaysExercises: "תרגילי היום", close: "סגור", back: "חזור" },
+            th: { yourCharacter: "ตัวละครของคุณ", start: "เริ่ม", healthyJourney: "การเดินทางสุขภาพดี", gameDescription: "เกมเพื่อการศึกษาเกี่ยวกับโรคอ้วนและการใช้ชีวิตที่ดี", welcome: "ยินดีต้อนรับสู่การเดินทางสุขภาพดี!", play: "เล่น", settings: "การตั้งค่า", language: "ภาษา", brightness: "ความสว่าง", aboutApp: "เกี่ยวกับแอป", constructor: "ผู้สร้าง", productionDate: "วันที่ผลิต", todaysExercises: "การออกกำลังกายวันนี้", close: "ปิด", back: "กลับ" },
+            vi: { yourCharacter: "Nhân Vật Của Bạn", start: "BẮT ĐẦU", healthyJourney: "Hành Trình Khỏe Mạnh", gameDescription: "Trò Chơi Giáo Dục Về Béo Phì Và Cuộc Sống Lành Mạnh", welcome: "Chào mừng đến với Hành Trình Khỏe Mạnh!", play: "CHƠI", settings: "Cài Đặt", language: "Ngôn Ngữ", brightness: "Độ Sáng", aboutApp: "Về Ứng Dụng", constructor: "Nhà Phát Triển", productionDate: "Ngày Sản Xuất", todaysExercises: "Bài Tập Hôm Nay", close: "Đóng", back: "Quay lại" },
+            id: { yourCharacter: "Karaktermu", start: "MULAI", healthyJourney: "Perjalanan Sehat", gameDescription: "Game Edukasi Tentang Obesitas dan Hidup Sehat", welcome: "Selamat datang di Perjalanan Sehat!", play: "MAIN", settings: "Pengaturan", language: "Bahasa", brightness: "Kecerahan", aboutApp: "Tentang App", constructor: "Pengembang", productionDate: "Tanggal Produksi", todaysExercises: "Latihan Hari Ini", close: "Tutup", back: "Kembali" },
+            ms: { yourCharacter: "Watak Anda", start: "MULA", healthyJourney: "Perjalanan Sihat", gameDescription: "Permainan Pendidikan Tentang Obesiti dan Gaya Hidup Sihat", welcome: "Selamat datang di Perjalanan Sihat!", play: "MAIN", settings: "Tetapan", language: "Bahasa", brightness: "Kecerahan", aboutApp: "Mengenai App", constructor: "Pembangun", productionDate: "Tarikh Pengeluaran", todaysExercises: "Latihan Hari Ini", close: "Tutup", back: "Kembali" },
+            uk: { yourCharacter: "Ваш Персонаж", start: "ПОЧАТИ", healthyJourney: "Здорова Подорож", gameDescription: "Навчальна Про Ожиріння та Здоровий Спосіб Життя", welcome: "Ласкаво просимо до Здорової Подорожі!", play: "ГРАТИ", settings: "Налаштування", language: "Мова", brightness: "Яскравість", aboutApp: "Про Додаток", constructor: "Розробник", productionDate: "Дата Виробництва", todaysExercises: "Сьогоднішні Вправи", close: "Закрити", back: "Назад" },
+            cs: { yourCharacter: "Váš Postava", start: "ZAČÍT", healthyJourney: "Zdravá Cesta", gameDescription: "Vzdělávací Hra O Obezitě a Zdravém Životním Stylu", welcome: "Vítejte ve Zdravé Cestě!", play: "HRÁT", settings: "Nastavení", language: "Jazyk", brightness: "Jas", aboutApp: "O Aplikaci", constructor: "Vývojář", productionDate: "Datum Výroby", todaysExercises: "Dnešní Cvičení", close: "Zavřít", back: "Zpět" },
+            hu: { yourCharacter: "Karaktered", start: "KEZD", healthyJourney: "Egészséges Utazás", gameDescription: "Oktató Játék az Elhízásról és az Egészséges Életmódról", welcome: "Üdvözöljük az Egészséges Utazásban!", play: "JÁTSZ", settings: "Beállítások", language: "Nyelv", brightness: "Fényerő", aboutApp: "Az Alkalmazásról", constructor: "Fejlesztő", productionDate: "Gyártási Dátum", todaysExercises: "Mai Edzések", close: "Bezárás", back: "Vissza" },
+            ro: { yourCharacter: "Personajul Tău", start: "ÎNCEPE", healthyJourney: "Călătorie Sănătoasă", gameDescription: "Joc Educațional Despre Obezitate și Stil de Viață Sănătos", welcome: "Bine ai venit la Călătorie Sănătoasă!", play: "JOACĂ", settings: "Setări", language: "Limbă", brightness: "Luminozitate", aboutApp: "Despre Aplicație", constructor: "Dezvoltator", productionDate: "Data Producției", todaysExercises: "Exercițiile de Azi", close: "Închide", back: "Înapoi" },
+            bg: { yourCharacter: "Вашият Герой", start: "ЗАПОЧНИ", healthyJourney: "Здравословно Пътешествие", gameDescription: "Образователна Игра за Затлъстяване и Здравословен Начин на Живот", welcome: "Добре дошли в Здравословно Пътешествие!", play: "ИГРАЙ", settings: "Настройки", language: "Език", brightness: "Яркост", aboutApp: "За Приложението", constructor: "Разработчик", productionDate: "Дата на Производство", todaysExercises: "Упражнения за Днес", close: "Затвори", back: "Назад" }
+        };
+
+        let currentLanguage = 'en';
+        let currentBrightness = 100;
+
+        document.getElementById('gameContainer').style.display = 'block';
+
+
+        let hasFinishedLastLevel = false;
+
+        function showBlanket() {
+            document.getElementById('blanket').classList.add('active');
+
+            // Mark all mail as read when opening the mail panel.
+            const badgeEl = document.getElementById('mailBadge');
+            if (badgeEl) badgeEl.style.display = 'none';
+
+            // After finishing the game (Level 5):
+            // - show a separate Congratulations mail window
+            // - and a separate Pro Pass mail window under it
+            const showCongratsMail = hasFinishedLastLevel;
+
+            document.getElementById('exerciseContent').innerHTML = `
+                ${showCongratsMail ? `
+                    <div class="pro-pass-popup" id="congratsMailPopup">
+                        <div class="pro-pass-title">Congratulations!</div>
+                        <div class="pro-pass-message">
+                            You finished the game! Stay active for more updates.
+                        </div>
+                        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:6px;">
+                            <!-- No Close button in Congratulations mail -->
+                        </div>
+
+                    </div>
+                ` : ''}
+
+
+                <div class="pro-pass-popup" id="proPassPopup">
+                    <div class="pro-pass-title">Pro Pass</div>
+                    <div class="pro-pass-message">
+                        ${showCongratsMail
+                            ? 'Want more challenges? Buy the Pro Pass to unlock extra content!'
+                            : 'Want more challenges? Buy the Pro Pass to unlock extra content!'}
+                    </div>
+                    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:6px;">
+                        <button class="pro-pass-buy-btn" onclick="onProPassBuyPressed()">Buy Pro Pass</button>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        function onProPassBuyPressed() {
+            alert('Pro Pass button pressed!');
+        }
+
+        function hideBlanket() {
+            document.getElementById('blanket').classList.remove('active');
+            // When closing the mail/pro-prompt window, clear message content
+            document.getElementById('exerciseContent').innerHTML = '';
+        }
+
+        function hideStartPopup() {
+            // Close start popup and go back to the starter/home image (do not start any level).
+            document.getElementById('startPopup').classList.remove('active');
+            document.getElementById('blanket').classList.remove('active');
+
+            const gameContainer = document.getElementById('gameContainer');
+            if (gameContainer) gameContainer.style.display = 'block';
+
+            const gameLevelEl = document.getElementById('gameLevel');
+            if (gameLevelEl) gameLevelEl.classList.remove('active');
+
+            // Ensure runner gameplay is not visible.
+            setRunnerVisible(false);
+            setRunnerStartVisible(false);
+            const checkpointMessageEl = document.getElementById('checkpointMessage');
+            if (checkpointMessageEl) checkpointMessageEl.style.display = 'none';
+            const runnerProgressLabelEl = document.getElementById('runnerProgressLabel');
+            if (runnerProgressLabelEl) runnerProgressLabelEl.style.display = 'none';
+
+            // Also stop any ongoing runner animation/timers.
+            if (typeof stopRunner === 'function') stopRunner();
+            runnerAnimating = false;
+        }
+
+        // Ensure initial visibility (in case some earlier code hides everything).
+        // If gender wasn't chosen yet, show gender popup.
+        // (gender popup removed)
+        (function ensureInitialScreensVisible() {
+            try {
+                const startPopup = document.getElementById('startPopup');
+                const gameContainer = document.getElementById('gameContainer');
+
+                // Keep home UI visible; starting the game manages its own screens.
+                if (gameContainer) gameContainer.style.display = 'block';
+                if (startPopup) startPopup.classList.add('active');
+
+            } catch (e) {}
+        })();
+
+
+        function changeBrightness(value) {
+            currentBrightness = value;
+            document.getElementById('brightnessValue').textContent = value + '%';
+            document.getElementById('gameContainer').style.filter = 'brightness(' + (value / 100) + ')';
+            document.body.style.filter = 'brightness(' + (value / 100) + ')';
+        }
+
+        function changeLanguage(langCode) {
+            currentLanguage = langCode;
+            const lang = translations[langCode] || translations['en'];
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (lang[key]) {
+                    el.textContent = lang[key];
+                }
+            });
+
+            if (document.getElementById('blanket').classList.contains('active')) {
+                showSettings();
+            }
+        }
+
+
+        function showSettings() {
+            const languages = [
+                { code: 'en', name: 'English' },
+                { code: 'es', name: 'Español (Spanish)' },
+                { code: 'fr', name: 'Français (French)' },
+                { code: 'de', name: 'Deutsch (German)' },
+                { code: 'it', name: 'Italiano (Italian)' },
+                { code: 'pt', name: 'Português (Portuguese)' },
+                { code: 'ru', name: 'Русский (Russian)' },
+                { code: 'zh', name: '中文 (Chinese)' },
+                { code: 'ja', name: '日本語 (Japanese)' },
+                { code: 'ko', name: '한국어 (Korean)' },
+                { code: 'ar', name: 'العربية (Arabic)' },
+                { code: 'hi', name: 'हिन्दी (Hindi)' },
+                { code: 'tr', name: 'Türkçe (Turkish)' },
+                { code: 'pl', name: 'Polski (Polish)' },
+                { code: 'nl', name: 'Nederlands (Dutch)' },
+                { code: 'sv', name: 'Svenska (Swedish)' },
+                { code: 'da', name: 'Dansk (Danish)' },
+                { code: 'fi', name: 'Suomi (Finnish)' },
+                { code: 'no', name: 'Norsk (Norwegian)' },
+                { code: 'el', name: 'Ελληνικά (Greek)' },
+                { code: 'he', name: 'עברית (Hebrew)' },
+                { code: 'th', name: 'ไทย (Thai)' },
+                { code: 'vi', name: 'Tiếng Việt (Vietnamese)' },
+                { code: 'id', name: 'Bahasa Indonesia (Indonesian)' },
+                { code: 'ms', name: 'Bahasa Melayu (Malay)' },
+                { code: 'uk', name: 'Українська (Ukrainian)' },
+                { code: 'cs', name: 'Čeština (Czech)' },
+                { code: 'hu', name: 'Magyar (Hungarian)' },
+                { code: 'ro', name: 'Română (Romanian)' },
+                { code: 'bg', name: 'Български (Bulgarian)' }
+            ];
+
+            const lang = translations[currentLanguage] || translations['en'];
+            const currentDate = new Date();
+            const productionDate = currentDate.toLocaleDateString(currentLanguage === 'en' ? 'en-US' : currentLanguage, { year: 'numeric', month: 'long', day: 'numeric' });
+
+            let languageOptions = '';
+            languages.forEach(l => {
+                languageOptions += '<option value="' + l.code + '"' + (l.code === currentLanguage ? ' selected' : '') + '>' + l.name + '</option>';
+            });
+
+            const settingsHTML = `
+                <div class="settings-content">
+                    <h2>${lang.settings || 'Settings'}</h2>
+                    <div class="settings-section">
+                        <label>${lang.language || 'Language'}</label>
+                        <select id="languageSelect" onchange="changeLanguage(this.value)">
+                            ${languageOptions}
+                        </select>
+                    </div>
+                    <div class="settings-section">
+                        <label>${lang.brightness || 'Brightness'}</label>
+                        <input type="range" id="brightnessSlider" min="0" max="100" value="${currentBrightness}" oninput="changeBrightness(this.value)">
+                        <div class="brightness-value" id="brightnessValue">${currentBrightness}%</div>
+                    </div>
+                    <div class="about-section">
+                        <h3>${lang.aboutApp || 'About App'}</h3>
+                        <p><strong>Healthy Journey</strong></p>
+                        <p>${lang.gameDescription || 'An Educational Game About Obesity & Healthy Living'}</p>
+                        <p class="version">
+                            <strong>${lang.constructor || 'Constructor'}:</strong> Fiddle<br>
+                            <strong>${lang.productionDate || 'Production Date'}:</strong> ${productionDate}
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('exerciseContent').innerHTML = settingsHTML;
+            document.getElementById('blanket').classList.add('active');
+        }
+
+        function showGymExercises() {
+            const lang = translations[currentLanguage] || translations['en'];
+
+            const exercises = [
+                { name: 'Push Ups', difficulty: 'intermediate' },
+                { name: 'Sit Ups', difficulty: 'beginner' },
+                { name: 'Squats', difficulty: 'beginner' },
+                { name: 'Lunges', difficulty: 'intermediate' },
+                { name: 'Plank', difficulty: 'intermediate' },
+                { name: 'Burpees', difficulty: 'advanced' },
+                { name: 'Mountain Climbers', difficulty: 'advanced' },
+                { name: 'Jumping Jacks', difficulty: 'beginner' },
+                { name: 'Crunches', difficulty: 'beginner' },
+                { name: 'Dips', difficulty: 'advanced' }
+            ];
+
+            const shuffled = exercises.sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, 3);
+
+            let exerciseHTML = '<h2>' + (lang.todaysExercises || "Today's Exercises") + '</h2><ul class="exercise-list">';
+            selected.forEach((exercise) => {
+                let reps;
+                if (exercise.difficulty === 'beginner') reps = 15;
+                else if (exercise.difficulty === 'intermediate') reps = 20;
+                else reps = 30;
+                exerciseHTML += '<li onclick="showExerciseInstruction(\'' + exercise.name + '\', ' + reps + ')">' + exercise.name + '<span class="reps">' + reps + ' reps</span></li>';
+            });
+            exerciseHTML += '</ul>';
+
+            document.getElementById('exerciseContent').innerHTML = exerciseHTML;
+            document.getElementById('blanket').classList.add('active');
+        }
+
+        function showExerciseInstruction(name, reps) {
+            const lang = translations[currentLanguage] || translations['en'];
+
+            // Emoji "demo" per exercise (since there are no videos)
+            const emojiByExercise = {
+                // NOTE: no video assets; use better emoji “pose/direction” per exercise
+                'Push Ups': '',
+                'Sit Ups': '',
+                'Squats': '',
+                'Lunges': '',
+                'Plank': '',
+                'Burpees': '',
+                'Mountain Climbers': '',
+                'Jumping Jacks': '',
+                'Crunches': '',
+                'Dips': ''
+            };
+
+            // If you want reps-specific emojis, customize these later.
+            // For now we show the same emoji regardless of reps.
+            const demoEmoji = emojiByExercise[name] || '🧍‍♂️';
+
+            const instructionHTML = `
+                <div class="exercise-instruction">
+                    <div class="do-text">Do</div>
+                    <div class="exercise-name">${name}</div>
+                    <div class="reps-count">${reps}</div>
+                    <div class="reps-label">reps</div>
+
+                    <div style="margin-top:24px;">
+                        <div style="font-size:86px; line-height:1; filter: drop-shadow(0 10px 25px rgba(0,0,0,0.15));">${demoEmoji}</div>
+                        <div style="margin-top:10px; color:#666; font-size:1.2em;">Human demo (emoji)</div>
+                    </div>
+
+                    <button class="back-exercise-btn" onclick="showGymExercises()">${lang.back || 'Back'}</button>
+                </div>
+            `;
+            document.getElementById('exerciseContent').innerHTML = instructionHTML;
+        }
+
+
+        let checkpointTimeout = null;
+
+        // Checkpoint toast duration (ms)
+        // Set this to 2000 for 2 seconds.
+        let CHECKPOINT_TOAST_DURATION_MS = 2000;
+
+
+
+
+
+
+
+        function showCheckpointMessage(checkpointNum, distance) {
+
+            const messageEl = document.getElementById('checkpointMessage');
+            const distanceEl = document.getElementById('checkpointDistance');
+
+            // distance example: "200m" => "200m completed"
+            distanceEl.textContent = distance ? `${distance} completed` : 'completed';
+            messageEl.style.display = 'block';
+
+            if (checkpointTimeout) clearTimeout(checkpointTimeout);
+
+            checkpointTimeout = setTimeout(() => {
+                messageEl.style.display = 'none';
+                    }, CHECKPOINT_TOAST_DURATION_MS);
+
+        }
+
+        let score = 0;
+        let isRunning = false;
+        let scoreInterval = null;
+        let currentCheckpoint = 0;
+        const distances = ['500m', '1000m', '1500m', '2000m', '2500m'];
+ 
+       // Levels config (index id)
+        // Each checkpoint includes:
+        // - id/label/message/left/top
+        // - showToast (always present; controls completion toast)
+        // - showNextLevel (always present; controls Next Level modal after last)
+        const levels = [
+            {
+                id: 1,
+                backgroundImage: 'background-1_0.png',
+                styling: { checkpointColor: '#00b894' },     
+                checkpoints: [
+                    { id: 1, label: 1, message: 'run 200m', left: 33, top: 94, showToast: true,showNextLevel: true},
+                    { id: 2, label: 2, message: 'run 400m', left: 64, top: 75, showToast: true, showNextLevel: true },
+                    { id: 3, label: 3, message: 'run 600m', left: 33, top: 50, showToast: true, showNextLevel: true },
+                    { id: 4, label: 4, message: 'run 800m', left: 64, top: 25, showToast: true, showNextLevel: true },
+                    { id: 5, label: 5, message: 'run 1000m', left: 33, top: 0, showToast: true, showNextLevel: true }
+                ]
+            },
+            {
+                id: 2,
+                backgroundImage:'image/αρχείο λήψης.jfif ',
+                styling: { checkpointColor: '#ff6b6b' },
+                checkpoints: [
+                    { id: 1, label: 1, message: 'run 300m', left: 32.5, top: 94, showToast: true, showNextLevel: true },
+                    { id: 2, label: 2, message: 'run 600m', left: 64.5, top: 75, showToast: true, showNextLevel: true },
+                    { id: 3, label: 3, message: 'run 900m', left: 32.5, top: 50, showToast: true, showNextLevel: true },
+                    { id: 4, label: 4, message: 'run 1200m', left: 64.5, top: 25, showToast: true, showNextLevel: true },
+                    { id: 5, label: 5, message: 'run 1500m', left: 32.5, top: 0, showToast: true, showNextLevel: true }
+                ]
+            },
+            {
+                id: 3,
+                backgroundImage:'image/αρχείο λήψης (1).jfif',
+                styling: { checkpointColor: '#ff6b6b' },
+
+                checkpoints: [
+                    { id: 1, label: 1, message: 'run 400m', left: 32.5, top: 94, showToast: true, showNextLevel: true },
+                    { id: 2, label: 2, message: 'run 800m', left: 64.5, top: 75, showToast: true, showNextLevel: true },
+                    { id: 3, label: 3, message: 'run 1200m', left: 32.5, top: 50, showToast: true, showNextLevel: true },
+                    { id: 4, label: 4, message: 'run 1600m', left: 64.5, top: 25, showToast: true, showNextLevel: true },
+                    { id: 5, label: 5, message: 'run 2000m', left: 32.5, top: 0, showToast: true, showNextLevel: true }
+                ]
+            },
+             {
+                id: 4,
+                backgroundImage:'image/images.jfif' ,
+                styling: { checkpointColor: '#ff6b6b' },
+
+                checkpoints: [
+                    { id: 1, label: 1, message: 'run 500m', left: 32.5, top: 94, showToast: true, showNextLevel: true },
+                    { id: 2, label: 2, message: 'run 1000m', left: 64.5, top: 75, showToast: true, showNextLevel: true },
+                    { id: 3, label: 3, message: 'run 1500m', left: 32.5, top: 50, showToast: true, showNextLevel: true },
+                    { id: 4, label: 4, message: 'run 2000m', left: 64.5, top: 25, showToast: true, showNextLevel: true },
+                    { id: 5, label: 5, message: 'run 3000m', left: 32.5, top: 0, showToast: true, showNextLevel: true }
+                ]
+            },
+            {
+                id: 5,
+                backgroundImage:'image/joshua-groves-pixel-art-volcano-isle.jpg',
+                styling: { checkpointColor: '#ff6b6b' },
+
+                checkpoints: [
+                    { id: 1, label: 1, message: 'run 1000m', left: 32.5, top: 94, showToast: true, showNextLevel: true },
+                    { id: 2, label: 2, message: 'run 2000m', left: 64.5, top: 75, showToast: true, showNextLevel: true },
+                    { id: 3, label: 3, message: 'run 3000m', left: 32.5, top: 50, showToast: true, showNextLevel: true },
+                    { id: 4, label: 4, message: 'run 4000m', left: 64.5, top: 25, showToast: true, showNextLevel: true },
+                    { id: 5, label: 5, message: 'run 5000m', left: 32.5, top: 0, showToast: true, showNextLevel: true }
+                ]
+            },  
+            
+                
+
+        ];
+
+        let activeLevelId = null;
+        let activeLevelStyling = null;
+
+        function getLevelById(levelId) {
+            return levels.find(l => l.id === levelId) || levels[0];
+        }
+
+        function extractDistanceMeters(message) {
+            // message like: "run 200m" => "200m"
+            const match = String(message).match(/(\d+)\s*m/i);
+            return match ? `${match[1]}m` : '';
+        }
+
+        function setRunnerVisible(visible) {
+            const runner = document.getElementById('runner');
+            runner.style.display = visible ? 'flex' : 'none';
+        }
+
+
+
+        function setRunnerProgressVisible(visible) {
+            const label = document.getElementById('runnerProgressLabel');
+            label.style.display = visible ? 'block' : 'none';
+        }
+
+        function setRunnerStartVisible(visible) {
+            const btn = document.getElementById('runnerStartBtn');
+            btn.classList.toggle('active', !!visible);
+        }
+
+        function setCheckpointLayerVisible(visible) {
+            const layer = document.getElementById('checkpointLayer');
+            layer.style.visibility = visible ? 'visible' : 'hidden';
+        }
+
+        function renderCheckpoints(checkpoints) {
+            const layer = document.getElementById('checkpointLayer');
+            layer.innerHTML = '';
+
+            checkpoints.forEach((cp) => {
+                const marker = document.createElement('div');
+                marker.className = 'checkpoint';
+                marker.dataset.checkpointId = cp.id;
+                marker.textContent = cp.label;
+
+                marker.style.left = cp.left + '%';
+                marker.style.top = cp.top + '%';
+
+                if (activeLevelStyling && activeLevelStyling.checkpointColor) {
+                    marker.style.background = activeLevelStyling.checkpointColor;
+                }
+
+                // non-clickable markers (runner handles progression)
+                marker.style.pointerEvents = 'none';
+
+                layer.appendChild(marker);
+            });
+        }
+
+        // Runner state
+        const msPer200m = 25000; // 5s per 200m
+        let runnerTimer = null;
+        let runnerAnimating = false;
+        let runnerCheckpoints = [];
+        let runnerIndex = 0;
+        let currentRunnerFrom = null;
+        let currentRunnerTo = null;
+
+        function getCheckpointByIndex(idx) {
+            return runnerCheckpoints[idx] || null;
+        }
+
+        function stopRunner() {
+            runnerAnimating = false;
+            if (runnerTimer) {
+                clearTimeout(runnerTimer);
+                runnerTimer = null;
+            }
+            if (runnerAnimRaf) {
+                cancelAnimationFrame(runnerAnimRaf);
+                runnerAnimRaf = null;
+            }
+        }
+
+        function placeRunnerAtCheckpoint(cp) {
+            const runner = document.getElementById('runner');
+            runner.style.display = 'flex';
+            runner.style.left = cp.left + '%';
+            runner.style.top = cp.top + '%';
+
+            // Ensure the runner emoji shows inside the runner element
+            if (!runner.textContent.trim()) {
+                runner.textContent = '🏃‍♂️';
+            }
+        }
+
+        function startRunner() {
+            if (!activeLevelId) return;
+
+            stopRunner();
+            runnerAnimating = true;
+
+            const level = getLevelById(activeLevelId);
+            runnerCheckpoints = (level.checkpoints || []).slice().sort((a, b) => a.id - b.id);
+            runnerIndex = 0;
+
+            setRunnerStartVisible(false);
+            setCheckpointLayerVisible(true);
+            setRunnerProgressVisible(true);
+
+            // Place runner at first checkpoint
+            const first = getCheckpointByIndex(0);
+            if (!first) return;
+            placeRunnerAtCheckpoint(first);
+
+            // Completion toast for first checkpoint (if enabled)
+            onRunnerReachedCheckpoint(first);
+
+            // Move to next if any
+            if (runnerCheckpoints.length > 1) {
+                runnerIndex = 0; // from checkpoint 1
+                runToCheckpoint(runnerIndex + 1);
+            } else {
+                // Single checkpoint level
+                if (first.showNextLevel) openNextLevelModal();
+            }
+        }
+
+        function onRunnerReachedCheckpoint(cp) {
+            const distance = extractDistanceMeters(cp.message);
+
+            setRunnerProgressVisible(true);
+            document.getElementById('runnerProgressLabel').textContent = `Checkpoint ${cp.label}`;
+
+                // Toast (controlled via showToast boolean)
+                const toastEl = document.getElementById('checkpointMessage');
+                if (cp.showToast) {
+                    // Force exact toast format: "{meters} completed"
+                    document.getElementById('checkpointDistance').textContent = distance ? `run ${distance}` : 'run';
+                    toastEl.style.display = 'block';
+
+                    if (checkpointTimeout) clearTimeout(checkpointTimeout);
+
+                    // Hide toast after configurable duration, then open Next Level.
+                    checkpointTimeout = setTimeout(() => {
+                        toastEl.style.display = 'none';
+
+                        const isLast = runnerCheckpoints.length && cp.id === runnerCheckpoints[runnerCheckpoints.length - 1].id;
+                        if (cp.showNextLevel && isLast) {
+                            // When level id=5: show congrats modal (only Close, with trophy)
+                            if (isLastLevelId(activeLevelId)) openCongratsModal();
+                            else openNextLevelModal();
+                        }
+                    }, CHECKPOINT_TOAST_DURATION_MS);
+
+                    // Prevent last-checkpoint logic from instantly opening modals
+                    // (toast should stay visible for CHECKPOINT_TOAST_DURATION_MS)
+                    return;
+
+
+
+
+
+                } else {
+                    toastEl.style.display = 'none';
+                }
+
+            // If last checkpoint => next level modal (controlled via showNextLevel boolean)
+            const isLast = runnerCheckpoints.length && cp.id === runnerCheckpoints[runnerCheckpoints.length - 1].id;
+            if (isLast) {
+                setRunnerProgressVisible(false);
+                setRunnerStartVisible(false);
+                stopRunner();
+                if (cp.showNextLevel) {
+                    if (isLastLevelId(activeLevelId)) openCongratsModal();
+                    else openNextLevelModal();
+                }
+            }
+        }
+
+        // Runner travel state for linear animation
+        let runnerAnimRaf = null;
+        let runnerAnimStartTs = 0;
+        let runnerAnimFrom = null;
+        let runnerAnimTo = null;
+        let runnerAnimSegmentMs = 0;
+
+        function runToCheckpoint(nextIdx) {
+            if (!runnerAnimating) return;
+
+            const from = getCheckpointByIndex(runnerIndex);
+            const to = getCheckpointByIndex(nextIdx);
+            if (!from || !to) return;
+
+            currentRunnerFrom = from;
+            currentRunnerTo = to;
+
+            // Compute segment duration based on checkpoint distances:
+            // "run 200m" -> extract 200m etc.
+            const fromDist = parseInt(extractDistanceMeters(from.message), 10) || 0;
+            const toDist = parseInt(extractDistanceMeters(to.message), 10) || 0;
+            const deltaMeters = Math.max(0, toDist - fromDist);
+
+            const segmentMs = Math.max(0, (deltaMeters / 200) * msPer200m);
+
+            setRunnerProgressVisible(true);
+            document.getElementById('runnerProgressLabel').textContent = `Running to ${to.label}...`;
+
+            // Cancel any previous animation frame
+            if (runnerAnimRaf) cancelAnimationFrame(runnerAnimRaf);
+
+            runnerAnimFrom = from;
+            runnerAnimTo = to;
+            runnerAnimStartTs = performance.now();
+            runnerAnimSegmentMs = segmentMs;
+
+            const runnerEl = document.getElementById('runner');
+
+            const step = (now) => {
+                if (!runnerAnimating) return;
+
+                const t = runnerAnimSegmentMs <= 0 ? 1 : Math.min(1, (now - runnerAnimStartTs) / runnerAnimSegmentMs);
+
+                // Linear interpolation for percent positions
+                const curLeft = runnerAnimFrom.left + (runnerAnimTo.left - runnerAnimFrom.left) * t;
+                const curTop = runnerAnimFrom.top + (runnerAnimTo.top - runnerAnimFrom.top) * t;
+
+                runnerEl.style.display = 'flex';
+                runnerEl.style.left = curLeft + '%';
+                runnerEl.style.top = curTop + '%';
+
+                if (t >= 1) {
+                    runnerIndex = nextIdx;
+                    onRunnerReachedCheckpoint(to);
+
+                    // Continue if not last
+                    const isLast = runnerCheckpoints.length && to.id === runnerCheckpoints[runnerCheckpoints.length - 1].id;
+                    if (!isLast) {
+                        runToCheckpoint(runnerIndex + 1);
+                    }
+                    return;
+                }
+
+                runnerAnimRaf = requestAnimationFrame(step);
+            };
+
+            // If segmentMs is 0, immediately finalize
+            if (segmentMs <= 0) {
+                placeRunnerAtCheckpoint(to);
+                runnerIndex = nextIdx;
+                onRunnerReachedCheckpoint(to);
+
+                const isLast = runnerCheckpoints.length && to.id === runnerCheckpoints[runnerCheckpoints.length - 1].id;
+
+                return;
+            }
+
+            runnerAnimRaf = requestAnimationFrame(step);
+        }
+        function loadLevel(levelId) {
+            stopRunner();
+            runnerCheckpoints = [];
+            runnerIndex = 0;
+            currentRunnerFrom = null;
+            currentRunnerTo = null;
+
+            const level = getLevelById(levelId);
+            activeLevelId = level.id;
+            activeLevelStyling = level.styling || {};
+
+            const bgEl = document.getElementById('levelBackground');
+            bgEl.src = level.backgroundImage;
+
+            renderCheckpoints(level.checkpoints);
+
+            document.getElementById('checkpointMessage').style.display = 'none';
+            document.getElementById('runnerProgressLabel').style.display = 'none';
+
+            setRunnerVisible(false);
+            setRunnerStartVisible(true);
+        }
+
+        // Configurable modal duration (used for congrats modal).
+        // Change this value to control how long the congrats popup stays.
+        const CONGRATS_MODAL_DURATION_MS = 6000;
+
+        // Used to control what the mail button shows.
+        // It becomes true only after the user finishes Level 5.
+        // (Declared once near the top.)
+
+        function isLastLevelId(levelId) {
+            // Last level is specifically id=5 (as requested)
+            return levelId === 5;
+        }
+
+        function openNextLevelModal() {
+            const modal = document.getElementById('nextLevelModal');
+            const nextIndex = levels.findIndex(l => l.id === activeLevelId) + 1;
+            const nextLevel = levels[nextIndex];
+
+            const labelEl = document.getElementById('nextLevelLabel');
+            const goBtn = document.getElementById('nextLevelGoBtn');
+
+            if (nextLevel && !isLastLevelId(activeLevelId)) {
+                labelEl.textContent = 'You finished Level ' + activeLevelId + '. Next: Level ' + nextLevel.id;
+                // show Next Level button
+                if (goBtn) goBtn.style.display = 'inline-flex';
+            } else {
+                // Level 5: don't show next-level CTA, only allow Close.
+                labelEl.textContent = 'You finished Level ' + activeLevelId + '!';
+                if (goBtn) goBtn.style.display = 'none';            }
+
+            modal.classList.add('active');
+        }
+
+        function openCongratsModal() {
+            // Enable the mail button “Congratulations” content once Level 5 is completed.
+            hasFinishedLastLevel = true;
+
+            const modal = document.getElementById('congratsModal');
+            const labelEl = document.getElementById('congratsLabel');
+            labelEl.textContent = 'Congratulations! You finished Level ' + activeLevelId;
+
+
+            // Ensure Next Level modal not shown.
+            document.getElementById('nextLevelModal').classList.remove('active');
+
+            modal.style.display = 'flex';
+            // allow existing CSS animations/behavior by toggling active class too
+            modal.classList.add('active');
+
+            // Auto-close after duration (configurable)
+            if (window.__congratsTimer) clearTimeout(window.__congratsTimer);
+            window.__congratsTimer = setTimeout(() => {
+                closeCongratsModal();
+            }, CONGRATS_MODAL_DURATION_MS);
+        }
+
+        function closeCongratsModal() {
+            const modal = document.getElementById('congratsModal');
+            modal.classList.remove('active');
+            modal.style.display = 'none';
+        }
+
+        function closeNextLevelModal() {
+            const modal = document.getElementById('nextLevelModal');
+            modal.classList.add('closing');
+            setTimeout(() => {
+                modal.classList.remove('active');
+                modal.classList.remove('closing');
+            }, 240);
+        }
+
+        function goToNextLevel() {
+            const currentIndex = levels.findIndex(l => l.id === activeLevelId);
+            const next = levels[currentIndex + 1];
+            if (!next) {
+                closeNextLevelModal();
+                return;
+            }
+            closeNextLevelModal();
+            loadLevel(next.id);
+        }
+
+        function startGameLevel() {
+            // Start game directly (gender popup removed)
+            document.getElementById('startPopup').classList.remove('active');
+            document.getElementById('gameContainer').style.display = 'block';
+            document.getElementById('blanket').classList.remove('active');
+
+            score = 0;
+            const first = levels.slice().sort((a, b) => a.id - b.id)[0];
+            loadLevel(first.id);
+            document.getElementById('gameLevel').classList.add('active');
+        }
+
+
+        function exitGameLevel() {
+            stopRunner();
+            document.getElementById('gameLevel').classList.remove('active');
+            isRunning = false;
+
+            // Hide runner UI
+            setRunnerVisible(false);
+            setRunnerStartVisible(false);
+            document.getElementById('checkpointMessage').style.display = 'none';
+            document.getElementById('runnerProgressLabel').style.display = 'none';
+
+            currentCheckpoint = 0;
+        }
+
+    </script>
+
+</body>
+
+</html>
+    </script>
+
+</body>
+
+</html>
